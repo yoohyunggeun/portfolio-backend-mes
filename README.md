@@ -10,7 +10,7 @@ Java 21, Spring Boot 3.5.16, MySQL 8.4, Flyway 11.15.0 and Connector/J 9.7.0. Al
 
 Visitor workspaces receive independent synthetic actors/data. Admission uses bounded active spaces, write attempts, rate limits, fixed hard/idle expiry and durable leases. Domain writes and whole-space cleanup share the same DB row fence. An external epoch/retirement journal blocks revival of a retired workspace after restoring an older DB. Whole visitor cleanup differs from ordinary record deletion.
 
-Development defaults are per app: four active spaces, 30-minute hard expiry, 10-minute idle expiry, 60 total mutation attempts, 120 reads/12 writes per visitor per minute, four provisions per minute, four in-flight requests/two writes globally within this app. These do not establish six-app shared limits or a production capacity result. Multi-replica identity/fence coordination and operational packaging remain later work.
+Development defaults are per app: four active spaces, 30-minute hard expiry, 10-minute idle expiry, 60 total mutation attempts, 120 reads/12 writes per visitor per minute, four provisions per minute, four in-flight requests/two writes globally within this app. These do not establish six-app shared limits or a production capacity result. Multi-replica identity/fence coordination remains later work. Disposable local container packaging is prepared as described below; it is not runtime-validated.
 
 ## Reproduce the source build
 
@@ -39,3 +39,9 @@ Original application code is published for review with rights reserved. Third-pa
 The intermediate dev source used only space IDs in its external journal. The final implementation also retains the visitor hash, so a retired generation cannot receive a new blank space when an older restored DB has no metadata row. Existing legacy journal entries are mapped only when their real metadata is available. Unknown mappings fail closed unless an explicit external epoch and fixed issuedAt floor retire the old epoch; old contexts then require an explicit new experience. No raw credentials or visitor keys are stored in that journal.
 
 The selected VisitorRetirementChecks covers the missing-row case, component restart, old ACTIVE metadata restoration, no write-budget reset and explicit new-generation behavior, using only new owned spaces. It does not constitute a full backup/restore campaign. The source publication remains dev-only with no production configuration.
+
+## Stage 5 container preparation (runtime NOT_RUN)
+
+Dockerfile, digest-pinned Java21 build/runtime images, file-only fresh secrets, fixed verified-TLS disposable DB configuration, explicit SHA build context, nonroot readiness/shutdown configuration and a fresh-only initializer are now prepared. Source packaging and bounded configuration parsing/guard checks passed on the existing JDK. Actual Docker image build/run, Linux permissions, DB/TLS, health/shutdown and frontend integration have **NOT RUN** because the preparation PC has no Docker/WSL engine. This dev commit is preparation source, not a successful container or production deployment.
+
+Read [the container preparation contract and pending checks](docs/CONTAINER-PREPARATION-20261201.md). Build only a context materialized by `docker/BuildContext.java` against the exact SHA inventory, not the source repository directory. Existing local mode stays restricted to its original loopback fixture; container mode accepts only the new isolated configuration. No credentials, certificates or database dumps are supplied.

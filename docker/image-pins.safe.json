@@ -1,0 +1,34 @@
+[
+  {
+    "repository": "library/maven",
+    "tag": "3.9.12-eclipse-temurin-21",
+    "indexDigest": "sha256:c3c9d3ac4ce8431a3995c0318b8d390f448e693dd4fabc16e9b68d2e1f3d7b46",
+    "linuxAmd64": [
+      {
+        "digest": "sha256:be898b0cf3929205778d61b2841aa36733513a79b0404f9cac67837863c8641f",
+        "platform": {
+          "architecture": "amd64",
+          "os": "linux"
+        }
+      }
+    ],
+    "source": "Docker official registry API",
+    "runtimeImageExecuted": false
+  },
+  {
+    "repository": "library/eclipse-temurin",
+    "tag": "21.0.13.1_2-jre-noble",
+    "indexDigest": "sha256:5112224de7021c323cbd1ba750c49c4366525aaa91d0b24ce8fe8708f78e4600",
+    "linuxAmd64": [
+      {
+        "digest": "sha256:8db872730425856454738752cb4e44f6e7bbc8d61f888dbf2c3dbdaede71a505",
+        "platform": {
+          "architecture": "amd64",
+          "os": "linux"
+        }
+      }
+    ],
+    "source": "Docker official registry API",
+    "runtimeImageExecuted": false
+  }
+]
