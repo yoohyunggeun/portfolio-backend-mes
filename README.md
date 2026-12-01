@@ -6,7 +6,7 @@ This is a sanitized **dev** source publication for a portfolio project. It does 
 
 ## Current implementation
 
-Java 21, Spring Boot 3.5.16, MySQL 8.4, Flyway 11.15.0 and Connector/J 9.7.0. All database access is scoped by the authenticated organization/project. Mutations use current permissions, optimistic versions and idempotency keys. Archive, restore and permanent deletion have different data-retention semantics.
+Java 21, Spring Boot 4.1.3 and MySQL 8.4. Flyway and Connector/J follow the Spring Boot dependency management. All database access is scoped by the authenticated organization/project. Mutations use current permissions, optimistic versions and idempotency keys. Archive, restore and permanent deletion have different data-retention semantics.
 
 Visitor workspaces receive independent synthetic actors/data. Admission uses bounded active spaces, write attempts, rate limits, fixed hard/idle expiry and durable leases. Domain writes and whole-space cleanup share the same DB row fence. An external epoch/retirement journal blocks revival of a retired workspace after restoring an older DB. Whole visitor cleanup differs from ordinary record deletion.
 
@@ -55,3 +55,11 @@ The explicit production and isolated rehearsal profiles retain verified database
 A gateway-only durable binding resolves concurrent first visits to one context. Explicit renewal compares the previous context and reuses a stable request key. Cookie recovery reads existing identity metadata without creating a space. Domain APIs verify the trusted gateway, current owner/context and actor-session scope before the existing permissions and idempotent command handling. The external frontend must validate the real current access session before every proxy request; browser-provided owners are not trusted.
 
 Source packaging, selected test compilation and bounded source-contract checks passed. New fixed-rehearsal control and domain test programs are prepared but their formal database campaign is pending. Domain programs explicitly reset independent minute windows and are not capacity or complete UI evidence. Production routing, secrets, migration/restore rehearsals and all release gates remain separate. This dev preparation update is not a production release or a successful formal campaign.
+
+## Supported framework candidate
+
+This dev candidate moves to the supported Spring Boot 4.1 patch line. The official Jackson 2 compatibility module temporarily preserves existing JSON contracts and approval canonicalization; it is deprecated and requires migration review before a future framework upgrade. Jackson 3 may remain a transitive library dependency and is not the selected HTTP converter. Review dependency vulnerabilities and support dates before release.
+
+Readiness validates the exact candidate migration versions and rejects failed or unexpected history entries. Native bootstrap and migration commands keep their explicit native baseline; isolated container and production profiles require their matching additional migration.
+
+Source packaging and selected pure checks are separate from the ongoing isolated database, HTTP, UI, restore and resource campaign. Partial observations must not be interpreted as a completed six-application campaign, security clearance or operating release. Existing failures and rechecks are retained privately.

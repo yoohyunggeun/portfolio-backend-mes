@@ -29,6 +29,7 @@
 !src/main/java/dev/portfolio/mes/ProductionEpochTransition.java
 !src/main/java/dev/portfolio/mes/ProductionMigration.java
 !src/main/java/dev/portfolio/mes/RuntimeConfig.java
+!src/main/java/dev/portfolio/mes/SchemaReadiness.java
 !src/main/resources/application.properties
 !src/main/resources/container/runtime-grants.sql
 !src/main/resources/db/migration/V001__mes_schema.sql

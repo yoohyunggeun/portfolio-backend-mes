@@ -7,7 +7,7 @@ final class Bootstrap{
   try(Connection c=DriverManager.getConnection(url.replace("/mes_sandbox?","/?"),"root","");Statement st=c.createStatement()){
    try(ResultSet r=st.executeQuery("SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='mes_sandbox'")){r.next();if(r.getInt(1)!=0)throw new IllegalStateException("existing_schema_rejected");}st.execute("CREATE DATABASE mes_sandbox CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs");
   }
-  Flyway.configure().dataSource(url,"root","").locations("classpath:db/migration").load().migrate();
+  Flyway.configure().dataSource(url,"root","").locations("classpath:db/migration").target("002").load().migrate();
   String orgA=UUID.randomUUID().toString(),orgB=UUID.randomUUID().toString();Map<String,String> users=new LinkedHashMap<>(),sessions=new LinkedHashMap<>();
   try(Connection c=DriverManager.getConnection(url,"root","");Statement st=c.createStatement()){
    try(PreparedStatement p=c.prepareStatement("INSERT INTO organization VALUES(?,?),(?,?)")){p.setString(1,orgA);p.setString(2,"한빛 제조");p.setString(3,orgB);p.setString(4,"서해 공방");p.executeUpdate();}
