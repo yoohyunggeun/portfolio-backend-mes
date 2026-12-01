@@ -48,3 +48,5 @@ GRANT UPDATE(deleted_at) ON mes_sandbox.resource_identity TO 'mes_runtime'@'%';
 GRANT UPDATE(response_json,response_status,etag) ON mes_sandbox.idempotency_record TO 'mes_runtime'@'%';
 GRANT UPDATE(role) ON mes_sandbox.membership TO 'mes_runtime'@'%';
 GRANT UPDATE(token_hash) ON mes_sandbox.app_session TO 'mes_runtime'@'%';
+
+GRANT SELECT,INSERT,UPDATE ON mes_sandbox.demo_bootstrap TO 'mes_demo'@'%';

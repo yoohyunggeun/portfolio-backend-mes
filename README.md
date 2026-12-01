@@ -10,7 +10,7 @@ Java 21, Spring Boot 3.5.16, MySQL 8.4, Flyway 11.15.0 and Connector/J 9.7.0. Al
 
 Visitor workspaces receive independent synthetic actors/data. Admission uses bounded active spaces, write attempts, rate limits, fixed hard/idle expiry and durable leases. Domain writes and whole-space cleanup share the same DB row fence. An external epoch/retirement journal blocks revival of a retired workspace after restoring an older DB. Whole visitor cleanup differs from ordinary record deletion.
 
-Development defaults are per app: four active spaces, 30-minute hard expiry, 10-minute idle expiry, 60 total mutation attempts, 120 reads/12 writes per visitor per minute, four provisions per minute, four in-flight requests/two writes globally within this app. These do not establish six-app shared limits or a production capacity result. Multi-replica identity/fence coordination remains later work. Selected local Docker minimum observations are summarized below. Production-equivalent configuration remains unimplemented.
+Development defaults are per app: four active spaces, 30-minute hard expiry, 10-minute idle expiry, 60 total mutation attempts, 120 reads/12 writes per visitor per minute, four provisions per minute, four in-flight requests/two writes globally within this app. These do not establish six-app shared limits or a production capacity result. Durable owner/context issuance is prepared for multiple trusted BFF instances; each application still requires one API process holding its exclusive journal lock. Selected local Docker minimum observations are summarized below. The new production-demo profile is prepared in source and awaits its separate formal database, integration and release campaign.
 
 ## Reproduce the source build
 
@@ -47,3 +47,11 @@ The prepared source was built and exercised with isolated synthetic local contai
 See [the short scope note](docs/LOCAL-CONTAINER-VALIDATION-20261201.md). Execution records and environment metadata stay private; this repository contains source-oriented explanations only. The earlier preparation-only status is historical, not the current observation summary.
 
 Stage5 production-equivalent preparation remains open: an explicit runtime profile, real approved-access integration, reviewed database/migration setup and deployment configuration must be fixed before formal stage6 testing. See [remaining configuration work](docs/PRODUCTION-PROFILE-GAPS-20261201.md). Do not bypass the current local-only guards. No production release or registry image is published.
+
+## Production-demo profile preparation
+
+The explicit production and isolated rehearsal profiles retain verified database-hostname TLS, fixed application-only schema/account names, file-delivered secrets and unchanged native-mode guards. Migration uses a separate identity and stages metadata before an administrator reviews grants and explicitly enables API readiness. An offline epoch-transition job and separate persistent journals fence old or restored visitor generations.
+
+A gateway-only durable binding resolves concurrent first visits to one context. Explicit renewal compares the previous context and reuses a stable request key. Cookie recovery reads existing identity metadata without creating a space. Domain APIs verify the trusted gateway, current owner/context and actor-session scope before the existing permissions and idempotent command handling. The external frontend must validate the real current access session before every proxy request; browser-provided owners are not trusted.
+
+Source packaging, selected test compilation and bounded source-contract checks passed. New fixed-rehearsal control and domain test programs are prepared but their formal database campaign is pending. Domain programs explicitly reset independent minute windows and are not capacity or complete UI evidence. Production routing, secrets, migration/restore rehearsals and all release gates remain separate. This dev preparation update is not a production release or a successful formal campaign.

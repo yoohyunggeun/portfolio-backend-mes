@@ -16,6 +16,7 @@ final class ContainerFixture {
         Properties p=RuntimeConfig.tlsProperties();p.setProperty("user",user);p.setProperty("password",password);return p;
     }
     static void verify()throws Exception {
+        if(RuntimeConfig.production()){ProductionMigration.verify();return;}
         try(Connection c=DriverManager.getConnection(RuntimeConfig.value(PREFIX+"_DB_URL"),credentials(RuntimeConfig.value(PREFIX+"_DB_USER"),RuntimeConfig.value(PREFIX+"_DB_PASSWORD")))){verify(c);}
     }
     static void verify(Connection c)throws Exception {
@@ -27,6 +28,7 @@ final class ContainerFixture {
         RuntimeConfig.regular(journal,5*1024*1024);
     }
     static void initialize()throws Exception {
+        if(RuntimeConfig.production())throw RuntimeConfig.fail();
         RuntimeConfig.prepare();
         String root=RuntimeConfig.secret("DB_ROOT_PASSWORD_FILE","/run/secrets/demo-root-password");
         String url=RuntimeConfig.value(PREFIX+"_DB_URL");

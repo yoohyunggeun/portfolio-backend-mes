@@ -1,16 +1,9 @@
-# Production-equivalent configuration still required
+# Prepared production-demo source and remaining release gates
 
-The current explicit container-validation mode is for isolated synthetic local use. Its endpoint, namespace, credential-file and environment-marker guards must not be bypassed to reach an existing system. Local minimum observations are not production-deploy-ready evidence.
+The separate production-demo and isolated rehearsal profiles are implemented in source. They do not bypass the original native or disposable-container guards. Exact deployment configuration, real access verification and secret delivery must still be frozen and tested before release.
 
-## Source and job work
+The new durable owner/context control removes single-process BFF map dependence. APIs retain a single active process per application, protected by the exclusive external journal lock. The migration job uses a distinct identity, stages readiness and requires separately reviewed grants before activation. An offline epoch transition retires old application-demo scopes and preserves external history; renewal is explicit rather than an automatic transfer of old content.
 
-- Add a separately reviewed production-demo runtime profile with exact allowed database/certificate-hostname and isolated namespace/account mappings. Keep verified TLS and current local guards. Changing environment values alone does not implement this profile.
-- Provide an authorized provisioning/migration path using an appropriate deployment identity. The disposable initializer is not a production upgrade tool. Keep migration credentials out of APIs, and define schema drift, upgrade and rollback handling.
-- Add the real approved-access and transport configuration for the chosen frontend placement. Preserve server-side visitor, scope and role validation; do not trust browser-provided identities or assume internal service DNS and mounted files exist on an external frontend platform.
-- Decide whether single-instance operation and explicit new experience after an access-session change are retained. Overlapping replicas or shared issuance require additional coordination; they are not supplied by copying a volume or signing key.
+The new test sources are restricted to fixed isolated rehearsal databases. Source builds and pure contract checks are distinct from a formal real-DB campaign. Existing and new functional, permission, concurrent, rollback, outage, TLS, restore and resource cases must execute on the frozen candidate, with defects fixed and rechecked before security review, rehearsal and any operational rollout.
 
-## Configuration and campaign work
-
-Review certificate trust, secret delivery/rotation, effective file permissions, private networking, persistent retirement state and restore fencing before deployment. Freeze resource/connection budgets, the exact software/configuration candidate and both existing and new scenarios before formal stage6 testing. Idle restart observations are not a recovery or capacity campaign.
-
-This note describes remaining work; it does not implement a production adapter, select actual environment values, authorize operational access or announce a release.
+Connection, memory, PDF, request and cleanup budgets require actual measurement alongside the existing service. Per-app limits are not a shared six-app capacity guarantee. No credentials, certificates, customer data, raw evidence, deployment identity or internal execution metadata are published here.

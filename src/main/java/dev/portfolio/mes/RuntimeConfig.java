@@ -14,10 +14,13 @@ final class RuntimeConfig {
     private static final String APP="mes", PREFIX="MES", SCHEMA="mes_sandbox";
     private static final Map<String,String> VALUES=new HashMap<>();
     private static boolean prepared;
+    private static boolean migrationOnly;
+    static boolean production(){return "production-demo-v1".equals(System.getenv("DEMO_RUN_MODE"))||"production-rehearsal-v1".equals(System.getenv("DEMO_RUN_MODE"));}
+    static synchronized void prepareMigration(){if(!production()||prepared)throw fail();migrationOnly=true;prepare();}
     static boolean container(){
         String mode=System.getenv("DEMO_RUN_MODE");
         if(mode==null)return false;
-        if(!mode.equals("container-validation-v1"))throw fail();
+        if(!mode.equals("container-validation-v1")&&!production())throw fail();
         return true;
     }
     static synchronized void prepare(){
@@ -30,14 +33,27 @@ final class RuntimeConfig {
             if(System.getenv(key)!=null)throw fail();
         }
         Map<String,String> next=new HashMap<>();
+        String host="demo-mysql",schema=SCHEMA,runtime="mes_runtime",maintenance="mes_demo";
+        if(production()){
+            if(System.getenv("DB_ROOT_PASSWORD_FILE")!=null)throw fail();
+            if(!migrationOnly&&System.getenv("DEMO_MIGRATION_PASSWORD_FILE")!=null)throw fail();
+            if(migrationOnly)for(String key:List.of(PREFIX+"_DB_PASSWORD_FILE","DEMO_DB_PASSWORD_FILE","DEMO_GATEWAY_TOKEN_FILE"))if(System.getenv(key)!=null)throw fail();
+            host=readFixed(Path.of("/run/config/managed-db-host"),253);
+            if(System.getenv("DEMO_RUN_MODE").equals("production-demo-v1")){
+                if(!host.matches("[a-z0-9][a-z0-9.-]{0,190}\\.[a-z0-9-]+\\.rds\\.amazonaws\\.com")||host.contains(".."))throw fail();
+            }else if(!host.equals("demo-mysql"))throw fail();
+            schema="portfolio_demo_"+APP;runtime="demo_"+APP+"_runtime";maintenance="demo_"+APP+"_maintenance";
+            next.put("DEMO_MAX_SPACES","2");next.put("DEMO_MAX_INFLIGHT","2");next.put("DEMO_MAX_WRITE_INFLIGHT","1");next.put("DEMO_READS_PER_MINUTE","60");next.put("DEMO_WRITES_PER_MINUTE","6");next.put("DEMO_GLOBAL_READS_PER_MINUTE","120");next.put("DEMO_GLOBAL_WRITES_PER_MINUTE","12");next.put("DEMO_PROVISION_PER_MINUTE","2");next.put("DEMO_PDF_PER_MINUTE","1");next.put("DEMO_GLOBAL_PDF_PER_MINUTE","1");
+        }
+
         next.put(PREFIX+"_SANDBOX","isolated-synthetic");
         next.put(PREFIX+"_HTTP_PORT","8080");
-        next.put(PREFIX+"_DB_URL","jdbc:mysql://demo-mysql:3306/"+SCHEMA+"?sslMode=VERIFY_IDENTITY&allowPublicKeyRetrieval=false&connectionTimeZone=UTC");
-        next.put(PREFIX+"_DB_USER","mes_runtime");
-        next.put(PREFIX+"_DB_PASSWORD",secret(PREFIX+"_DB_PASSWORD_FILE","/run/secrets/"+APP+"-runtime-password"));
-        next.put("DEMO_DB_USER","mes_demo");
-        next.put("DEMO_DB_PASSWORD",secret("DEMO_DB_PASSWORD_FILE","/run/secrets/"+APP+"-maintenance-password"));
-        next.put("DEMO_GATEWAY_TOKEN",secret("DEMO_GATEWAY_TOKEN_FILE","/run/secrets/"+APP+"-gateway-token"));
+        next.put(PREFIX+"_DB_URL","jdbc:mysql://"+host+":3306/"+schema+"?sslMode=VERIFY_IDENTITY&allowPublicKeyRetrieval=false&connectionTimeZone=UTC");
+        next.put(PREFIX+"_DB_USER",runtime);
+        if(!migrationOnly)next.put(PREFIX+"_DB_PASSWORD",secret(PREFIX+"_DB_PASSWORD_FILE","/run/secrets/"+APP+"-runtime-password"));
+        next.put("DEMO_DB_USER",maintenance);
+        if(!migrationOnly)next.put("DEMO_DB_PASSWORD",secret("DEMO_DB_PASSWORD_FILE","/run/secrets/"+APP+"-maintenance-password"));
+        if(!migrationOnly)next.put("DEMO_GATEWAY_TOKEN",secret("DEMO_GATEWAY_TOKEN_FILE","/run/secrets/"+APP+"-gateway-token"));
         next.put("TLS_PASSWORD",secret("DEMO_TRUSTSTORE_PASSWORD_FILE","/run/secrets/demo-truststore-password"));
         String fixture=readFixed(Path.of("/run/config/fixture-id"),128);
         if(!UUID.fromString(fixture).toString().equals(fixture))throw fail();
@@ -97,6 +113,7 @@ final class RuntimeConfig {
     static void tls(HikariConfig config){if(container())config.setDataSourceProperties(tlsProperties());}
     static void launch(Class<?> application,String[] args){
         if(container()&&args.length!=0)throw fail();
+        if(migrationOnly)throw fail();
         SpringApplication boot=new SpringApplication(application);
         if(container()){
             prepare();if(System.getenv("DB_ROOT_PASSWORD_FILE")!=null)throw fail();Map<String,Object> props=new HashMap<>(VALUES);
@@ -104,6 +121,7 @@ final class RuntimeConfig {
             props.put("server.address","0.0.0.0");props.put("server.port",8080);
             props.put("spring.datasource.url",VALUES.get(PREFIX+"_DB_URL"));props.put("spring.datasource.username",VALUES.get(PREFIX+"_DB_USER"));props.put("spring.datasource.password",VALUES.get(PREFIX+"_DB_PASSWORD"));props.put("spring.flyway.enabled",false);
             props.put("spring.lifecycle.timeout-per-shutdown-phase","20s");
+            if(production()){props.put("spring.datasource.hikari.maximum-pool-size",2);props.put("spring.datasource.hikari.minimum-idle",0);props.put("server.tomcat.threads.max",16);props.put("server.tomcat.threads.min-spare",2);props.put("server.tomcat.accept-count",8);props.put("server.tomcat.max-connections",32);}
             tlsProperties().forEach((k,v)->props.put("spring.datasource.hikari.data-source-properties."+k,v));
             boot.addInitializers(context->context.getEnvironment().getPropertySources().addFirst(new org.springframework.core.env.MapPropertySource("disposable-container-fixed",props)));
         }

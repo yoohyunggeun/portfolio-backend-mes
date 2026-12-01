@@ -99,8 +99,8 @@ import javax.crypto.spec.SecretKeySpec;
 
 @RestController final class DemoController{
  final DemoService demo;DemoController(DemoService demo){this.demo=demo;}
- @PostMapping("/api/v1/demo/spaces") Object resolve(HttpServletRequest r,@RequestBody JsonNode b){demo.gateway(r.getHeader("Authorization"));demo.admitControl(b,true);return demo.resolve(b);}
- @PostMapping("/api/v1/demo/spaces/status") Object status(HttpServletRequest r,@RequestBody JsonNode b){demo.gateway(r.getHeader("Authorization"));demo.admitControl(b,false);return demo.status(b,false);}
- @PostMapping("/api/v1/demo/spaces/close") Object close(HttpServletRequest r,HttpServletResponse response,@RequestBody JsonNode b){demo.gateway(r.getHeader("Authorization"));demo.admitControl(b,false);var result=demo.status(b,true);response.setStatus(202);return result;}
+ @PostMapping("/api/v1/demo/spaces") Object resolve(HttpServletRequest r,@RequestBody JsonNode b){demo.gateway(r.getHeader("Authorization"));if(RuntimeConfig.production())throw new Problem(404,"not_found");demo.admitControl(b,true);return demo.resolve(b);}
+ @PostMapping("/api/v1/demo/spaces/status") Object status(HttpServletRequest r,@RequestBody JsonNode b){demo.gateway(r.getHeader("Authorization"));if(RuntimeConfig.production())throw new Problem(404,"not_found");demo.admitControl(b,false);return demo.status(b,false);}
+ @PostMapping("/api/v1/demo/spaces/close") Object close(HttpServletRequest r,HttpServletResponse response,@RequestBody JsonNode b){demo.gateway(r.getHeader("Authorization"));if(RuntimeConfig.production())throw new Problem(404,"not_found");demo.admitControl(b,false);var result=demo.status(b,true);response.setStatus(202);return result;}
 }
 

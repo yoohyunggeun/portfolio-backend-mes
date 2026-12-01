@@ -14,14 +14,14 @@ import java.util.*;
 
 @Component
 class Boundary extends OncePerRequestFilter {
-    final MesService service;final ObjectMapper json;final DemoService demo;
-    Boundary(MesService service,ObjectMapper json,DemoService demo){this.service=service;this.json=json;this.demo=demo;}
+    final MesService service;final ObjectMapper json;final DemoService demo;final DemoBootstrap bootstrap;
+    Boundary(MesService service,ObjectMapper json,DemoService demo,DemoBootstrap bootstrap){this.service=service;this.json=json;this.demo=demo;this.bootstrap=bootstrap;}
     static Map<String,Object> error(String code,String id){return Map.of("error",Map.of("code",code,"requestId",id));}
     @Override protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain)throws ServletException,IOException{
         String id=UUID.randomUUID().toString();long start=System.nanoTime();req.setAttribute("requestId",id);
         res.setHeader("X-Request-Id",id);res.setHeader("Cache-Control","private, no-store");res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","no-referrer");
         try{
-            String path=req.getRequestURI();if(!path.startsWith("/api/v1/demo/")&&!path.equals("/health/live")&&!path.equals("/health/ready"))req.setAttribute("actor",service.authenticate(req.getHeader("Authorization")));
+            String path=req.getRequestURI();if(!path.startsWith("/api/v1/demo/")&&!path.equals("/health/live")&&!path.equals("/health/ready"))bootstrap.authorize(req);if(!path.startsWith("/api/v1/demo/")&&!path.equals("/health/live")&&!path.equals("/health/ready"))req.setAttribute("actor",service.authenticate(req.getHeader("Authorization")));
             byte[] bytes=req.getInputStream().readNBytes(16385);if(bytes.length>16384)throw new Problem(413,"body_too_large");
             if(req.getParameterMap().values().stream().anyMatch(v->v.length!=1))throw Problem.bad();
             var wrapped=new HttpServletRequestWrapper(req){@Override public ServletInputStream getInputStream(){var input=new ByteArrayInputStream(bytes);return new ServletInputStream(){public int read(){return input.read();}public boolean isFinished(){return input.available()==0;}public boolean isReady(){return true;}public void setReadListener(ReadListener l){throw new UnsupportedOperationException();}};}@Override public BufferedReader getReader(){return new BufferedReader(new InputStreamReader(getInputStream(),java.nio.charset.StandardCharsets.UTF_8));}};
