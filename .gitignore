@@ -1,0 +1,12 @@
+target/
+.local/
+.env
+.env.*
+*.private.*
+*.log
+*.dump
+*.key
+*.pem
+*.p12
+.idea/
+.vscode/
