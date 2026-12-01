@@ -10,7 +10,7 @@ Java 21, Spring Boot 3.5.16, MySQL 8.4, Flyway 11.15.0 and Connector/J 9.7.0. Al
 
 Visitor workspaces receive independent synthetic actors/data. Admission uses bounded active spaces, write attempts, rate limits, fixed hard/idle expiry and durable leases. Domain writes and whole-space cleanup share the same DB row fence. An external epoch/retirement journal blocks revival of a retired workspace after restoring an older DB. Whole visitor cleanup differs from ordinary record deletion.
 
-Development defaults are per app: four active spaces, 30-minute hard expiry, 10-minute idle expiry, 60 total mutation attempts, 120 reads/12 writes per visitor per minute, four provisions per minute, four in-flight requests/two writes globally within this app. These do not establish six-app shared limits or a production capacity result. Multi-replica identity/fence coordination remains later work. Disposable local container packaging is prepared as described below; it is not runtime-validated.
+Development defaults are per app: four active spaces, 30-minute hard expiry, 10-minute idle expiry, 60 total mutation attempts, 120 reads/12 writes per visitor per minute, four provisions per minute, four in-flight requests/two writes globally within this app. These do not establish six-app shared limits or a production capacity result. Multi-replica identity/fence coordination remains later work. Selected local Docker minimum observations are summarized below. Production-equivalent configuration remains unimplemented.
 
 ## Reproduce the source build
 
@@ -22,7 +22,7 @@ mvn -DskipTests package
 
 This compiles the application and selected test sources. It does **not** execute the controlled native DB scenarios automatically; they are Java main-class checks, not a completed production test campaign. Clean-checkout build evidence is recorded by the maintainer separately.
 
-The runtime guard intentionally accepts only a dedicated synthetic local database with verified TLS: API 3430, MySQL 3431. Supply `MES_SANDBOX=isolated-synthetic`, `MES_DB_URL`, `MES_DB_USER`, `MES_DB_PASSWORD` and `MES_HTTP_PORT` through a private environment. Never remove TLS validation or point the maintenance tool at existing business/production data. Actual secrets, certificates and fixtures are intentionally absent.
+The default native-mode guard accepts only a dedicated synthetic local database with verified TLS: API 3430, MySQL 3431. Supply `MES_SANDBOX=isolated-synthetic`, `MES_DB_URL`, `MES_DB_USER`, `MES_DB_PASSWORD` and `MES_HTTP_PORT` through a private environment. Never remove TLS validation or point the maintenance tool at existing business/production data. Actual secrets, certificates and fixtures are intentionally absent.
 
 ## Checks and limits
 
@@ -40,8 +40,10 @@ The intermediate dev source used only space IDs in its external journal. The fin
 
 The selected VisitorRetirementChecks covers the missing-row case, component restart, old ACTIVE metadata restoration, no write-budget reset and explicit new-generation behavior, using only new owned spaces. It does not constitute a full backup/restore campaign. The source publication remains dev-only with no production configuration.
 
-## Stage 5 container preparation (runtime NOT_RUN)
+## Local Docker minimum observations
 
-Dockerfile, digest-pinned Java21 build/runtime images, file-only fresh secrets, fixed verified-TLS disposable DB configuration, explicit SHA build context, nonroot readiness/shutdown configuration and a fresh-only initializer are now prepared. Source packaging and bounded configuration parsing/guard checks passed on the existing JDK. Actual Docker image build/run, Linux permissions, DB/TLS, health/shutdown and frontend integration have **NOT RUN** because the preparation PC has no Docker/WSL engine. This dev commit is preparation source, not a successful container or production deployment.
+The prepared source was built and exercised with isolated synthetic local containers. Selected startup, TLS, configuration, UI and cleanup flows were observed, followed by idle normal shutdown and restart. Taskflow has explicitly limited UI coverage. These are local minimum observations, not full regression, active-request draining, backup recovery, capacity/security certification or production readiness.
 
-Read [the container preparation contract and pending checks](docs/CONTAINER-PREPARATION-20261201.md). Build only a context materialized by `docker/BuildContext.java` against the exact SHA inventory, not the source repository directory. Existing local mode stays restricted to its original loopback fixture; container mode accepts only the new isolated configuration. No credentials, certificates or database dumps are supplied.
+See [the short scope note](docs/LOCAL-CONTAINER-VALIDATION-20261201.md). Execution records and environment metadata stay private; this repository contains source-oriented explanations only. The earlier preparation-only status is historical, not the current observation summary.
+
+Stage5 production-equivalent preparation remains open: an explicit runtime profile, real approved-access integration, reviewed database/migration setup and deployment configuration must be fixed before formal stage6 testing. See [remaining configuration work](docs/PRODUCTION-PROFILE-GAPS-20261201.md). Do not bypass the current local-only guards. No production release or registry image is published.
