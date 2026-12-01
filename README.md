@@ -33,3 +33,9 @@ No real identity verification, external integrations, production deployment or f
 ## Licensing
 
 Original application code is published for review with rights reserved. Third-party notices and the PDF font license, where applicable, are preserved. See LICENSE and THIRD_PARTY_NOTICES.md.
+
+## Retirement-fence follow-up
+
+The intermediate dev source used only space IDs in its external journal. The final implementation also retains the visitor hash, so a retired generation cannot receive a new blank space when an older restored DB has no metadata row. Existing legacy journal entries are mapped only when their real metadata is available. Unknown mappings fail closed unless an explicit external epoch and fixed issuedAt floor retire the old epoch; old contexts then require an explicit new experience. No raw credentials or visitor keys are stored in that journal.
+
+The selected VisitorRetirementChecks covers the missing-row case, component restart, old ACTIVE metadata restoration, no write-budget reset and explicit new-generation behavior, using only new owned spaces. It does not constitute a full backup/restore campaign. The source publication remains dev-only with no production configuration.
