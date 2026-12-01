@@ -39,7 +39,7 @@ class Boundary extends OncePerRequestFilter {
 
 @RestControllerAdvice
 class Errors {
-    ResponseEntity<?> response(int status,String code,HttpServletRequest r){r.setAttribute("safeErrorCode",code);return ResponseEntity.status(status).body(Boundary.error(code,(String)r.getAttribute("requestId")));}
+    ResponseEntity<?> response(int status,String code,HttpServletRequest r){r.setAttribute("safeErrorCode",code);var result=ResponseEntity.status(status);if(status==429)result.header("Retry-After","60");return result.body(Boundary.error(code,(String)r.getAttribute("requestId")));}
     @ExceptionHandler(Problem.class) ResponseEntity<?> problem(Problem p,HttpServletRequest r){return response(p.status,p.code,r);}
     @ExceptionHandler(DataAccessException.class) ResponseEntity<?> db(HttpServletRequest r){return response(503,"database_unavailable",r);}
     @ExceptionHandler(Exception.class) ResponseEntity<?> other(Exception e,HttpServletRequest r){
